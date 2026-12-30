@@ -39,6 +39,14 @@ class RenderTests(unittest.TestCase):
         self.assertTrue((out[..., 3] == img[..., 3]).all())
         self.assertEqual(int(out[4, 5, 0]), 90)
 
+    def test_shrink_keeps_edge_colour(self):
+        """A half covered texel keeps the colour of its opaque part."""
+        img = np.zeros((8, 8, 4), np.uint8)
+        img[:, 1:5] = (100, 60, 40, 255)
+        out = cv.shrink(img, 4, 4)
+        self.assertEqual(out[0, :, 3].tolist(), [255, 255, 255, 0])
+        self.assertLessEqual(int(np.abs(out[:, :3, :3].astype(int) - (100, 60, 40)).max()), 2)
+
     def test_view_axes_are_a_frame(self):
         """Every view's three axes are unit length and at right angles, the pole views included."""
         for az, el in ((0, 0), (90, 0), (45, 35), (10, 90), (200, -90)):

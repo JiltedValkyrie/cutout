@@ -102,8 +102,9 @@ def shrink(rgba, w, h):
     a = rgba.astype(np.float64) / 255.0
     pm = a.copy()
     pm[..., :3] *= pm[..., 3:4]
-    small = Image.fromarray((pm * 255).round().astype(np.uint8), "RGBA").resize((w, h), Image.BOX)
-    s = np.asarray(small).astype(np.float64) / 255.0
+    # channel by channel: PIL's own RGBA resize divides the colour by alpha already, a second division brightens every edge texel
+    pm = (pm * 255).round().astype(np.uint8)
+    s = np.stack([np.asarray(Image.fromarray(pm[..., k]).resize((w, h), Image.BOX)) for k in range(4)], -1).astype(np.float64) / 255.0
     al = s[..., 3:4]
     rgb = np.where(al > 0, s[..., :3] / np.maximum(al, 1e-6), 0)
     out = np.zeros((h, w, 4), np.uint8)
